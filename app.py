@@ -1,7 +1,6 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 from pathlib import Path
 
 # =========================================================
@@ -16,13 +15,11 @@ st.set_page_config(
 )
 
 # =========================================================
-# CUSTOM CSS - PREMIUM DARK GRADIENT THEME
+# CUSTOM THEME
 # =========================================================
 
 st.markdown("""
 <style>
-
-/* Main background */
 .stApp {
     background: linear-gradient(
         135deg,
@@ -33,35 +30,28 @@ st.markdown("""
     color: #f1f5f9;
 }
 
-/* Remove default top padding */
 .block-container {
     padding-top: 2rem;
     padding-bottom: 3rem;
     max-width: 1450px;
 }
 
-/* Main headings */
 h1, h2, h3 {
     color: #f8fafc !important;
-    font-weight: 750 !important;
 }
 
-/* Paragraph text */
 p, label {
     color: #cbd5e1 !important;
 }
 
-/* Sidebar */
 section[data-testid="stSidebar"] {
     background: linear-gradient(
         180deg,
         #11182e,
         #21183d
     );
-    border-right: 1px solid #343b64;
 }
 
-/* KPI cards */
 div[data-testid="stMetric"] {
     background: linear-gradient(
         135deg,
@@ -69,62 +59,21 @@ div[data-testid="stMetric"] {
         rgba(45, 35, 91, 0.95)
     );
     border: 1px solid rgba(139, 130, 255, 0.35);
-    padding: 22px 20px;
-    border-radius: 18px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
-    transition: 0.3s ease;
-}
-
-div[data-testid="stMetric"]:hover {
-    border: 1px solid #a78bfa;
-    transform: translateY(-3px);
+    padding: 20px;
+    border-radius: 15px;
 }
 
 div[data-testid="stMetricLabel"] {
     color: #c4b5fd !important;
-    font-size: 14px !important;
 }
 
 div[data-testid="stMetricValue"] {
-    color: #ffffff !important;
-    font-size: 27px !important;
-    font-weight: 800 !important;
+    color: white !important;
+    font-weight: 800;
 }
 
-/* Select boxes */
-div[data-baseweb="select"] > div {
-    background-color: #202746;
-    border-color: #555b91;
-    border-radius: 10px;
-}
-
-/* Dataframes */
-div[data-testid="stDataFrame"] {
-    border: 1px solid #41466f;
-    border-radius: 12px;
-}
-
-/* Buttons */
-.stDownloadButton button {
-    background: linear-gradient(90deg, #7c3aed, #4f46e5);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 20px;
-}
-
-/* Dividers */
-hr {
-    border-color: #424766;
-}
-
-/* Custom information cards */
 .info-card {
-    background: linear-gradient(
-        120deg,
-        rgba(79, 70, 229, 0.20),
-        rgba(124, 58, 237, 0.15)
-    );
+    background: rgba(79, 70, 229, 0.15);
     border: 1px solid #55518c;
     border-radius: 15px;
     padding: 20px;
@@ -142,37 +91,58 @@ hr {
 @st.cache_data
 def load_data():
 
-    possible_paths = [
-        Path(__file__).parent / "data" / "processed" / "dashboard_orders.csv",
-        Path(__file__).parent.parent / "data" / "processed" / "dashboard_orders.csv",
-        Path("../data/processed/dashboard_orders.csv")
-    ]
-
-    file_path = next(
-        (p for p in possible_paths if p.exists()),
-        None
+    file_path = (
+        Path(__file__).parent
+        / "data"
+        / "processed"
+        / "dashboard_orders.csv"
     )
 
-    if file_path is None:
+    if not file_path.exists():
         raise FileNotFoundError(
-            "dashboard_orders.csv not found. "
-            "Check your data/processed folder."
+            f"Dataset not found: {file_path}"
         )
 
-    df = pd.read_csv(file_path)
+    data = pd.read_csv(file_path)
 
-    # Convert date columns
-    df["order_date"] = pd.to_datetime(
-        df["order_date"],
+    required_columns = [
+        "city",
+        "order_type",
+        "hour_band",
+        "week",
+        "experiment_group",
+        "gmv",
+        "net_revenue",
+        "final_cm",
+        "variable_cm",
+        "refund_impact",
+        "store_cost_per_order",
+        "created_at_ist",
+        "order_date"
+    ]
+
+    missing_columns = [
+        col for col in required_columns
+        if col not in data.columns
+    ]
+
+    if missing_columns:
+        raise ValueError(
+            f"Missing columns in CSV: {missing_columns}"
+        )
+
+    # Date conversion
+    data["created_at_ist"] = pd.to_datetime(
+        data["created_at_ist"],
         errors="coerce"
     )
 
-    df["created_at_ist"] = pd.to_datetime(
-        df["created_at_ist"],
+    data["order_date"] = pd.to_datetime(
+        data["order_date"],
         errors="coerce"
     )
 
-    # Numeric columns
+    # Numeric conversion
     numeric_columns = [
         "gmv",
         "discount",
@@ -183,24 +153,40 @@ def load_data():
         "store_cost_per_order",
         "final_cm",
         "promised_minutes",
-        "delivered_minutes"
+        "delivered_minutes",
+        "rider_cost_per_order",
+        "packaging_cost"
     ]
 
     for col in numeric_columns:
-        if col in df.columns:
-            df[col] = pd.to_numeric(
-                df[col],
+        if col in data.columns:
+            data[col] = pd.to_numeric(
+                data[col],
                 errors="coerce"
             )
 
-    return df
+    # Clean filter values
+    for col in [
+        "city",
+        "hour_band",
+        "week",
+        "experiment_group",
+        "order_type"
+    ]:
+        data[col] = (
+            data[col]
+            .fillna("Unknown")
+            .astype(str)
+        )
+
+    return data
 
 
 try:
     df = load_data()
 
-except Exception as e:
-    st.error(f"Unable to load dashboard data: {e}")
+except Exception as error:
+    st.error(f"Dashboard loading error: {error}")
     st.stop()
 
 
@@ -209,17 +195,18 @@ except Exception as e:
 # =========================================================
 
 st.markdown("""
-<h1 style='font-size:42px; margin-bottom:0;'>
-🌙 ZIPPT0 NIGHT OWL
+<h1 style="font-size:42px; margin-bottom:0;">
+🌙 ZIPPTO NIGHT OWL
 </h1>
 
-<h3 style='color:#c4b5fd !important; margin-top:5px;'>
+<h3 style="color:#c4b5fd !important;">
 Late-Night Order Profitability Intelligence
 </h3>
 
-<p style='font-size:16px;'>
-An interactive business intelligence dashboard to understand
-night-time profitability, customer behaviour and experiment performance.
+<p>
+An interactive business intelligence dashboard to analyse
+late-night orders, contribution margin, operational costs
+and experiment performance.
 </p>
 """, unsafe_allow_html=True)
 
@@ -230,47 +217,68 @@ st.divider()
 # SIDEBAR FILTERS
 # =========================================================
 
-st.sidebar.markdown("# 🌙 Night Owl")
+st.sidebar.title("🌙 Night Owl")
 st.sidebar.caption("Business Intelligence Dashboard")
 st.sidebar.divider()
 
-st.sidebar.subheader("🎛️ Dashboard Filters")
+st.sidebar.subheader("Dashboard Filters")
 
 # City filter
-cities = sorted(df["city"].dropna().unique())
+cities = sorted(df["city"].unique())
 
 selected_cities = st.sidebar.multiselect(
     "Select City",
-    cities,
+    options=cities,
     default=cities
 )
 
 # Hour band filter
-hour_bands = sorted(df["hour_band"].dropna().unique())
+hour_order = [
+    "Night",
+    "Early Morning",
+    "Day",
+    "Late Night"
+]
 
-selected_hour_bands = st.sidebar.multiselect(
+available_hours = df["hour_band"].unique().tolist()
+
+hour_bands = [
+    h for h in hour_order
+    if h in available_hours
+]
+
+hour_bands += [
+    h for h in available_hours
+    if h not in hour_bands
+]
+
+selected_hours = st.sidebar.multiselect(
     "Select Hour Band",
-    hour_bands,
+    options=hour_bands,
     default=hour_bands
 )
 
 # Week filter
-weeks = sorted(df["week"].dropna().unique())
+weeks = sorted(df["week"].unique())
 
 selected_weeks = st.sidebar.multiselect(
     "Select Week",
-    weeks,
+    options=weeks,
     default=weeks
 )
 
 # Experiment filter
-groups = sorted(df["experiment_group"].dropna().unique())
+groups = sorted(df["experiment_group"].unique())
 
 selected_groups = st.sidebar.multiselect(
     "Experiment Group",
-    groups,
+    options=groups,
     default=groups
 )
+
+# Reset filters
+if st.sidebar.button("Reset All Filters"):
+    st.rerun()
 
 st.sidebar.divider()
 
@@ -278,6 +286,8 @@ st.sidebar.markdown("""
 **Time Period**
 
 🌙 Night: 00:00–03:59
+
+🌅 Early Morning: 04:00–05:59
 
 ☀️ Day: 06:00–21:59
 
@@ -292,20 +302,26 @@ st.sidebar.caption("Zippto Analytics | 2026")
 # =========================================================
 
 filtered = df[
-    (df["city"].isin(selected_cities)) &
-    (df["hour_band"].isin(selected_hour_bands)) &
-    (df["week"].isin(selected_weeks)) &
-    (df["experiment_group"].isin(selected_groups))
+    df["city"].isin(selected_cities)
+    & df["hour_band"].isin(selected_hours)
+    & df["week"].isin(selected_weeks)
+    & df["experiment_group"].isin(selected_groups)
 ].copy()
 
+st.markdown(
+    f"### Showing {len(filtered):,} orders "
+    f"out of {len(df):,} total records"
+)
 
 if filtered.empty:
-    st.warning("No records found for the selected filters.")
+    st.warning(
+        "No records found. Please change your filters."
+    )
     st.stop()
 
 
 # =========================================================
-# BUSINESS PERFORMANCE KPI
+# BUSINESS PERFORMANCE KPIs
 # =========================================================
 
 st.markdown("## 📊 Business Performance")
@@ -320,54 +336,47 @@ total_cm = filtered["final_cm"].sum()
 
 avg_order_value = (
     total_gmv / total_orders
-    if total_orders > 0 else 0
+    if total_orders else 0
 )
 
 cm_per_order = (
     total_cm / total_orders
-    if total_orders > 0 else 0
+    if total_orders else 0
 )
 
-# Night repeat rate
-night_data = filtered[
-    filtered["order_type"] == "Night"
-]
-
-night_customer_orders = night_data.groupby(
-    "customer_id"
-).size()
-
-if len(night_customer_orders) > 0:
-    repeat_rate = (
-        (night_customer_orders >= 2).sum()
-        / len(night_customer_orders)
-    ) * 100
-else:
-    repeat_rate = 0
-
-# On-time delivery
+# Delivery performance
 if (
     "delivered_minutes" in filtered.columns
     and "promised_minutes" in filtered.columns
 ):
     valid_delivery = filtered.dropna(
-        subset=["delivered_minutes", "promised_minutes"]
+        subset=[
+            "delivered_minutes",
+            "promised_minutes"
+        ]
     )
 
-    if len(valid_delivery) > 0:
-        on_time_rate = (
-            (
-                valid_delivery["delivered_minutes"]
-                <= valid_delivery["promised_minutes"]
-            ).mean()
-        ) * 100
-    else:
-        on_time_rate = 0
+    on_time_rate = (
+        (
+            valid_delivery["delivered_minutes"]
+            <= valid_delivery["promised_minutes"]
+        ).mean() * 100
+        if len(valid_delivery) else 0
+    )
 else:
     on_time_rate = 0
 
+# Refund rate
+refund_count = (
+    filtered["refund_impact"] != 0
+).sum()
 
-# First KPI row
+refund_rate = (
+    refund_count / total_orders * 100
+    if total_orders else 0
+)
+
+# KPI row 1
 c1, c2, c3, c4 = st.columns(4)
 
 c1.metric(
@@ -390,8 +399,7 @@ c4.metric(
     f"₹{total_net_revenue:,.0f}"
 )
 
-
-# Second KPI row
+# KPI row 2
 c5, c6, c7, c8 = st.columns(4)
 
 c5.metric(
@@ -405,8 +413,8 @@ c6.metric(
 )
 
 c7.metric(
-    "Night Repeat Rate",
-    f"{repeat_rate:.2f}%"
+    "Refund Rate",
+    f"{refund_rate:.2f}%"
 )
 
 c8.metric(
@@ -418,7 +426,7 @@ st.divider()
 
 
 # =========================================================
-# CITY-WISE PROFITABILITY
+# CITY-WISE PERFORMANCE
 # =========================================================
 
 st.markdown("## 🏙️ City-wise Business Performance")
@@ -426,7 +434,7 @@ st.markdown("## 🏙️ City-wise Business Performance")
 city_summary = (
     filtered.groupby("city")
     .agg(
-        orders=("order_id", "count"),
+        orders=("city", "size"),
         total_gmv=("gmv", "sum"),
         net_revenue=("net_revenue", "sum"),
         total_cm=("final_cm", "sum")
@@ -435,8 +443,8 @@ city_summary = (
 )
 
 city_summary["cm_per_order"] = (
-    city_summary["total_cm"] /
-    city_summary["orders"]
+    city_summary["total_cm"]
+    / city_summary["orders"]
 )
 
 col1, col2 = st.columns(2)
@@ -444,7 +452,10 @@ col1, col2 = st.columns(2)
 with col1:
 
     fig_city = px.bar(
-        city_summary.sort_values("total_cm", ascending=False),
+        city_summary.sort_values(
+            "total_cm",
+            ascending=False
+        ),
         x="city",
         y="total_cm",
         color="city",
@@ -458,7 +469,6 @@ with col1:
         paper_bgcolor="rgba(0,0,0,0)",
         showlegend=False,
         height=420,
-        xaxis_title="City",
         yaxis_title="Contribution Margin (₹)"
     )
 
@@ -466,7 +476,6 @@ with col1:
         fig_city,
         use_container_width=True
     )
-
 
 with col2:
 
@@ -485,7 +494,6 @@ with col2:
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         height=420,
-        xaxis_title="City",
         yaxis_title="CM per Order (₹)"
     )
 
@@ -493,7 +501,6 @@ with col2:
         fig_city_cm,
         use_container_width=True
     )
-
 
 st.markdown("### City Performance Details")
 
@@ -512,19 +519,22 @@ st.divider()
 
 st.markdown("## 🌃 Night-time Profitability")
 
-night_summary = (
-    filtered[
-        filtered["order_type"] == "Night"
-    ]
-    .groupby("city")
-    .agg(
-        night_orders=("order_id", "count"),
-        total_cm=("final_cm", "sum")
-    )
-    .reset_index()
-)
+night_data = filtered[
+    filtered["order_type"] == "Night"
+].copy()
 
-if not night_summary.empty:
+if not night_data.empty:
+
+    night_summary = (
+        night_data.groupby("city")
+        .agg(
+            night_orders=("city", "size"),
+            total_gmv=("gmv", "sum"),
+            total_revenue=("net_revenue", "sum"),
+            total_cm=("final_cm", "sum")
+        )
+        .reset_index()
+    )
 
     night_summary["cm_per_order"] = (
         night_summary["total_cm"]
@@ -538,21 +548,19 @@ if not night_summary.empty:
         color="cm_per_order",
         color_continuous_scale="RdYlGn",
         text_auto=".2f",
-        title="Night Contribution Margin per Order by City",
+        title="Night CM per Order by City",
         template="plotly_dark"
     )
 
     fig_night.add_hline(
         y=0,
-        line_dash="dash",
-        line_color="white"
+        line_dash="dash"
     )
 
     fig_night.update_layout(
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         height=430,
-        xaxis_title="City",
         yaxis_title="Night CM per Order (₹)"
     )
 
@@ -568,14 +576,13 @@ if not night_summary.empty:
     )
 
 else:
-    st.info("No night orders available for the selected filters.")
-
+    st.info("No night orders for the selected filters.")
 
 st.divider()
 
 
 # =========================================================
-# HOUR BAND ANALYSIS
+# HOUR-BAND ANALYSIS
 # =========================================================
 
 st.markdown("## 🕒 Hour-Band Profitability")
@@ -583,17 +590,26 @@ st.markdown("## 🕒 Hour-Band Profitability")
 hour_summary = (
     filtered.groupby("hour_band")
     .agg(
-        orders=("order_id", "count"),
-        total_cm=("final_cm", "sum"),
-        net_revenue=("net_revenue", "sum")
+        orders=("city", "size"),
+        total_gmv=("gmv", "sum"),
+        net_revenue=("net_revenue", "sum"),
+        total_cm=("final_cm", "sum")
     )
     .reset_index()
 )
 
 hour_summary["cm_per_order"] = (
-    hour_summary["total_cm"] /
-    hour_summary["orders"]
+    hour_summary["total_cm"]
+    / hour_summary["orders"]
 )
+
+hour_summary["hour_band"] = pd.Categorical(
+    hour_summary["hour_band"],
+    categories=hour_order,
+    ordered=True
+)
+
+hour_summary = hour_summary.sort_values("hour_band")
 
 fig_hour = px.bar(
     hour_summary,
@@ -605,11 +621,15 @@ fig_hour = px.bar(
     template="plotly_dark"
 )
 
+fig_hour.add_hline(
+    y=0,
+    line_dash="dash"
+)
+
 fig_hour.update_layout(
     plot_bgcolor="rgba(0,0,0,0)",
     paper_bgcolor="rgba(0,0,0,0)",
     height=430,
-    xaxis_title="Time Period",
     yaxis_title="Contribution Margin (₹)"
 )
 
@@ -636,18 +656,20 @@ st.markdown("## 📅 Weekly Business Trends")
 weekly_summary = (
     filtered.groupby(["week", "order_type"])
     .agg(
-        orders=("order_id", "count"),
+        orders=("city", "size"),
         contribution_margin=("final_cm", "sum"),
         net_revenue=("net_revenue", "sum")
     )
     .reset_index()
 )
 
+weekly_summary = weekly_summary.sort_values("week")
+
 col1, col2 = st.columns(2)
 
 with col1:
 
-    fig_weekly_orders = px.line(
+    fig_week_orders = px.line(
         weekly_summary,
         x="week",
         y="orders",
@@ -657,7 +679,7 @@ with col1:
         template="plotly_dark"
     )
 
-    fig_weekly_orders.update_layout(
+    fig_week_orders.update_layout(
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         height=420,
@@ -666,30 +688,28 @@ with col1:
     )
 
     st.plotly_chart(
-        fig_weekly_orders,
+        fig_week_orders,
         use_container_width=True
     )
 
-
 with col2:
 
-    fig_weekly_cm = px.line(
+    fig_week_cm = px.line(
         weekly_summary,
         x="week",
         y="contribution_margin",
         color="order_type",
         markers=True,
-        title="Weekly Contribution Margin: Day vs Night",
+        title="Weekly Contribution Margin",
         template="plotly_dark"
     )
 
-    fig_weekly_cm.add_hline(
+    fig_week_cm.add_hline(
         y=0,
-        line_dash="dash",
-        line_color="white"
+        line_dash="dash"
     )
 
-    fig_weekly_cm.update_layout(
+    fig_week_cm.update_layout(
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         height=420,
@@ -698,10 +718,9 @@ with col2:
     )
 
     st.plotly_chart(
-        fig_weekly_cm,
+        fig_week_cm,
         use_container_width=True
     )
-
 
 st.divider()
 
@@ -721,8 +740,7 @@ if not experiment_data.empty:
     experiment_summary = (
         experiment_data.groupby("experiment_group")
         .agg(
-            orders=("order_id", "count"),
-            customers=("customer_id", "nunique"),
+            orders=("city", "size"),
             total_gmv=("gmv", "sum"),
             net_revenue=("net_revenue", "sum"),
             variable_cm=("variable_cm", "sum"),
@@ -783,8 +801,7 @@ if not experiment_data.empty:
 
         fig_exp_cm.add_hline(
             y=0,
-            line_dash="dash",
-            line_color="white"
+            line_dash="dash"
         )
 
         fig_exp_cm.update_layout(
@@ -807,15 +824,16 @@ if not experiment_data.empty:
     )
 
     st.info(
-        "Note: This table describes the selected orders. "
-        "It does not calculate experiment conversion rates because "
-        "the denominator requires all assigned customers, including "
-        "customers who placed zero orders."
+        "This table compares orders and financial performance "
+        "among customers who placed night orders. Conversion "
+        "rates require the assigned-customer denominator, "
+        "including customers who placed zero orders. "
+        "That denominator is not included in this sanitized "
+        "dashboard dataset."
     )
 
 else:
-    st.info("No night experiment records for the selected filters.")
-
+    st.info("No experiment records for the selected filters.")
 
 st.divider()
 
@@ -826,78 +844,42 @@ st.divider()
 
 st.markdown("## 👥 Customer Behaviour")
 
-customer_summary = (
-    filtered.groupby("customer_id")
-    .agg(
-        total_orders=("order_id", "count"),
-        total_gmv=("gmv", "sum"),
-        total_cm=("final_cm", "sum")
-    )
-    .reset_index()
-)
-
-col1, col2, col3 = st.columns(3)
-
-col1.metric(
-    "Unique Customers",
-    f"{filtered['customer_id'].nunique():,}"
-)
-
-col2.metric(
-    "Repeat Customers",
-    f"{(customer_summary['total_orders'] >= 2).sum():,}"
-)
-
-col3.metric(
-    "Average Orders per Customer",
-    f"{customer_summary['total_orders'].mean():.2f}"
-)
-
-fig_customer = px.histogram(
-    customer_summary,
-    x="total_orders",
-    nbins=20,
-    title="Customer Order Frequency Distribution",
-    template="plotly_dark"
-)
-
-fig_customer.update_layout(
-    plot_bgcolor="rgba(0,0,0,0)",
-    paper_bgcolor="rgba(0,0,0,0)",
-    height=380,
-    xaxis_title="Number of Orders",
-    yaxis_title="Number of Customers"
-)
-
-st.plotly_chart(
-    fig_customer,
-    use_container_width=True
+st.info(
+    "Customer-level identifiers have intentionally been "
+    "excluded from the public dashboard dataset. Therefore, "
+    "unique customers, repeat-customer rate and customer-level "
+    "frequency analysis are not calculated here. "
+    "These results are covered in the detailed analysis report."
 )
 
 st.divider()
 
 
 # =========================================================
-# ORDER-LEVEL DRILL DOWN
+# ORDER-LEVEL DATA EXPLORER
 # =========================================================
 
 st.markdown("## 🔍 Order-Level Data Explorer")
 
 st.caption(
-    "Explore individual orders and investigate revenue, "
-    "refund impact and contribution margin."
+    "Explore order-level financial performance "
+    "using the available non-identifying fields."
 )
 
 display_columns = [
-    "order_id",
-    "customer_id",
     "city",
+    "created_at_ist",
     "order_type",
+    "hour",
     "hour_band",
     "week",
     "experiment_group",
     "gmv",
+    "discount",
+    "delivery_fee",
     "net_revenue",
+    "rider_cost_per_order",
+    "packaging_cost",
     "refund_impact",
     "store_cost_per_order",
     "final_cm"
@@ -917,8 +899,9 @@ st.dataframe(
     hide_index=True
 )
 
-# Download filtered data
-csv_data = filtered.to_csv(index=False).encode("utf-8")
+csv_data = filtered.to_csv(
+    index=False
+).encode("utf-8")
 
 st.download_button(
     label="⬇️ Download Filtered Data",
@@ -927,21 +910,21 @@ st.download_button(
     mime="text/csv"
 )
 
+st.divider()
+
 
 # =========================================================
 # BUSINESS INSIGHTS
 # =========================================================
 
-st.divider()
-
 st.markdown("## 💡 Business Insights")
 
-night_overall = df[
-    df["order_type"] == "Night"
+night_overall = filtered[
+    filtered["order_type"] == "Night"
 ]
 
-day_overall = df[
-    df["order_type"] == "Day"
+day_overall = filtered[
+    filtered["order_type"] == "Day"
 ]
 
 night_cm_order = (
@@ -972,13 +955,13 @@ Day contribution margin per order:
 </p>
 
 <p>
-The comparison highlights the profitability gap between
-night-time and daytime operations.
+The comparison highlights the profitability gap
+between night-time and daytime operations
+under the selected filters.
 </p>
 
 </div>
 """, unsafe_allow_html=True)
-
 
 st.markdown("""
 <div class="info-card">
@@ -989,8 +972,8 @@ st.markdown("""
 <li>Investigate high-cost night operations city by city.</li>
 <li>Review rider costs and late-night delivery economics.</li>
 <li>Evaluate targeted incentives instead of blanket free delivery.</li>
-<li>Monitor repeat customers and weekly experiment performance.</li>
-<li>Prioritise improving contribution margin, not just order volume.</li>
+<li>Monitor weekly experiment performance.</li>
+<li>Prioritise contribution margin, not just order volume.</li>
 </ul>
 
 </div>
@@ -1001,13 +984,12 @@ st.markdown("""
 # FOOTER
 # =========================================================
 
-st.markdown("""
-<br><br>
-<hr>
+st.divider()
 
+st.markdown("""
 <div style="text-align:center; color:#94a3b8;">
 
-<p><b>🌙 ZIPPTO NIGHT OWL</b></p>
+<p><b>🌙 ZIPPT0 NIGHT OWL</b></p>
 
 <p>Late-Night Order Profitability Intelligence | 2026</p>
 

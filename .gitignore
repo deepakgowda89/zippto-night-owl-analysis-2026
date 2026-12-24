@@ -6,3 +6,12 @@ __pycache__/
 .streamlit/secrets.toml
 .ipynb_checkpoints/
 *.wal
+*.wal
+
+data/raw/
+
+data/processed/delivered_orders.csv
+data/processed/post_launch_orders.csv
+
+*.duckdb
+*.duckdb.wal
