@@ -1,10 +1,10 @@
 # CFO Memo: Zippto Night Owl
 ## Are Late-Night Orders Making or Losing Money?
 
-**To:** Chief Financial Officer  
-**From:** Data Analytics Team  
-**Project:** Zippto Night Owl  
-**Analysis Period:** 28 September 2026 – 22 November 2026
+To: Chief Financial Officer  
+From: Data Analytics Team  
+Project: Zippto Night Owl  
+Analysis Period: 28 September 2026 – 22 November 2026
 
 ### Executive Summary
 
