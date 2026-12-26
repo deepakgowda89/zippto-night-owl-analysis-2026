@@ -226,12 +226,6 @@ st.sidebar.subheader("Dashboard Filters")
 # City filter
 cities = sorted(df["city"].unique())
 
-selected_cities = st.sidebar.multiselect(
-    "Select City",
-    options=cities,
-    default=cities
-)
-
 # Hour band filter
 hour_order = [
     "Night",
@@ -252,33 +246,65 @@ hour_bands += [
     if h not in hour_bands
 ]
 
-selected_hours = st.sidebar.multiselect(
-    "Select Hour Band",
-    options=hour_bands,
-    default=hour_bands
-)
-
 # Week filter
 weeks = sorted(df["week"].unique())
-
-selected_weeks = st.sidebar.multiselect(
-    "Select Week",
-    options=weeks,
-    default=weeks
-)
 
 # Experiment filter
 groups = sorted(df["experiment_group"].unique())
 
+# Initialize filter states
+if "city_filter" not in st.session_state:
+    st.session_state["city_filter"] = cities
+
+if "hour_filter" not in st.session_state:
+    st.session_state["hour_filter"] = hour_bands
+
+if "week_filter" not in st.session_state:
+    st.session_state["week_filter"] = weeks
+
+if "group_filter" not in st.session_state:
+    st.session_state["group_filter"] = groups
+
+# Reset callback
+def reset_filters():
+    st.session_state["city_filter"] = cities
+    st.session_state["hour_filter"] = hour_bands
+    st.session_state["week_filter"] = weeks
+    st.session_state["group_filter"] = groups
+
+# City filter
+selected_cities = st.sidebar.multiselect(
+    "Select City",
+    options=cities,
+    key="city_filter"
+)
+
+# Hour band filter
+selected_hours = st.sidebar.multiselect(
+    "Select Hour Band",
+    options=hour_bands,
+    key="hour_filter"
+)
+
+# Week filter
+selected_weeks = st.sidebar.multiselect(
+    "Select Week",
+    options=weeks,
+    key="week_filter"
+)
+
+# Experiment filter
 selected_groups = st.sidebar.multiselect(
     "Experiment Group",
     options=groups,
-    default=groups
+    key="group_filter"
 )
 
 # Reset filters
-if st.sidebar.button("Reset All Filters"):
-    st.rerun()
+st.sidebar.button(
+    "Reset All Filters",
+    on_click=reset_filters
+)
 
 st.sidebar.divider()
 

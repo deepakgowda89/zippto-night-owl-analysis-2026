@@ -1,0 +1,13 @@
+Question,Answer,Method / Query
+Q1,"{'Cleaned delivered rows': 319394, 'Unique delivered orders': 316981}",Count cleaned delivered rows and distinct order_id values.
+Q2,"{'Bengaluru': 32123771.74, 'Mumbai': 29164027.49, 'Gurugram': 17017372.66, 'Hyderabad': 16815852.52}","Delivered GMV + deduplicated matched negative refund GMV, grouped by original order city."
+Q3,"29,343 / 173,726 = 16.89%",Night unique delivered orders / all post-launch unique delivered orders * 100.
+Q4,"{'Day': 575.3, 'Night': 475.08}","Average GMV per unique delivered order, grouped by order_type."
+Q5,"{'Day': 66.58, 'Night': 80.31}",Orders delivered within promised minutes / orders with valid delivery comparison * 100.
+Q6,"{'Day': {'orders': 144383, 'final_cm': 13699481.55, 'cm_per_order': 94.88}, 'Night': {'orders': 29343, 'final_cm': -714893.05, 'cm_per_order': -24.36}}","Sum of final contribution margin / number of orders, using the final dashboard dataset."
+Q7,Hyderabad: ₹-54.67 per order,"Sum of final night CM / number of night orders, grouped by city. Select the minimum."
+Q8,"7,687 / 8,968 = 85.72%",Customers with at least 2 unique night orders / customers with at least 1 unique night order * 100.
+Q9,"{'Day': 1.81, 'Night': 2.72}","Absolute value of deduplicated matched refund GMV / delivered GMV * 100, grouped by original order type."
+Q10,"{'Raw duplicate order IDs': 3702, 'Raw exact duplicate rows': 1133, 'Delivered duplicate order IDs': 2413, 'Delivered exact duplicate rows': 734, 'Unique delivered orders retained': 316981}",Duplicate counts calculated from original files before city standardisation. Duplicate order IDs and exact duplicate rows are reported separately.
+Q11,{'Explicit UTC timestamp rows': 102224},Count raw created_at timestamps explicitly ending in Z or +00:00.
+Q12,"{'experiment': {'control': {'assigned_users': 20902, 'night_orders': 13589, 'orders_per_assigned_user': 0.6501}, 'free_delivery': {'assigned_users': 21098, 'night_orders': 15754, 'orders_per_assigned_user': 0.7467}}, 'free_delivery_lift_pct': np.float64(14.85)}","Unique night orders / all assigned users, including zero-order users. Lift = (Treatment rate / Control rate - 1) * 100."

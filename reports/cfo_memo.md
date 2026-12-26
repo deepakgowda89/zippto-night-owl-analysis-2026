@@ -1,67 +1,71 @@
-# CFO Memo: Zippto Night Owl
-## Are Late-Night Orders Making or Losing Money?
+# CFO Decision Memo: Are Late-Night Orders Profitable?
 
-To: Chief Financial Officer  
-From: Data Analytics Team  
-Project: Zippto Night Owl  
-Analysis Period: 28 September 2026 – 22 November 2026
+**To:** Chief Financial Officer, Zippto  
+**Subject:** Late-night order profitability and free-delivery experiment  
+**Analysis period:** 28 September – 22 November 2026
 
-### Executive Summary
+## Executive Summary
 
-Late-night orders are currently unprofitable under the existing operating model. Although night orders generate revenue, their contribution margin becomes negative after accounting for rider costs, packaging, refunds and allocated store operating costs.
+Late-night orders are generating demand, but they are currently loss-making after accounting for refunds and night store operating costs. The free-delivery experiment increased night-order frequency, but higher order volume alone does not establish improved profitability.
 
-The analysis indicates that Zippto should not expand late-night operations indiscriminately. Instead, the company should improve order economics and test targeted interventions before increasing investment.
+**Recommendation:** Do not expand blanket free delivery across all late-night operations until contribution margin improves. Prioritise store-level cost optimisation and run targeted, margin-controlled experiments.
 
-### Key Financial Findings
+## 1. Night-Time Business Performance
 
-| Metric | Day | Night |
+| Metric | Day | Night (00:00–03:59) |
 |---|---:|---:|
 | Orders | 144,383 | 29,343 |
-| Net revenue | ₹20,067,264.76 | ₹3,336,581.57 |
-| Rider cost | ₹5,026,270 | ₹1,701,894 |
-| Packaging cost | ₹1,010,681 | ₹205,401 |
-| Refund impact | -₹330,832.20 | -₹83,379.62 |
-| Store operating cost | ₹0 | ₹20,60,800 |
-| Contribution margin | ₹13,699,481.55 | -₹714,893.05 |
-| Contribution margin/order | ₹94.88 | -₹24.36 |
+| Share of orders | 83.11% | 16.89% |
+| Average order value | ₹575.30 | ₹475.08 |
+| On-time delivery | 66.58% | 80.31% |
+| Refund rate | 1.81% | 2.72% |
+| Final contribution margin/order | ₹94.88 | **−₹24.36** |
 
-### Major Findings
+Night orders account for 16.89% of post-launch orders but have a negative final contribution margin.
 
-**1. Night orders are loss-making.**
+## 2. Why Night Orders Are Losing Money
 
-Night operations generated a negative contribution margin of approximately ₹7.15 lakh during the analysis period. The average contribution margin was -₹24.36 per night order.
+- Night orders generate lower average order value than day orders.
+- Night refund rate is higher than the day refund rate.
+- Night-enabled stores incur ₹2,300 in fixed operating costs per store-night.
+- Across 16 night-enabled stores and 56 nights, allocated store costs total ₹20,60,800.
 
-**2. Operating costs are a major concern.**
+After variable costs, refunds and night store costs, the night operation recorded:
 
-Night orders incur higher rider costs and additional fixed store operating costs. The total allocated night store operating cost was ₹20.61 lakh.
+**Total night contribution margin: −₹7,14,893.05**
 
-**3. Free delivery did not demonstrate a convincing conversion improvement.**
+**Night contribution margin per order: −₹24.36**
 
-The experiment showed a conversion lift of approximately 0.35 percentage points. However, the result was not statistically significant (p = 0.3773).
+Hyderabad has the weakest night contribution margin per order at −₹54.67, followed by Gurugram at −₹53.49. Bengaluru is closest to break-even at −₹4.69 per order.
 
-**4. Free delivery reduced contribution margin.**
+## 3. Free-Delivery Experiment
 
-The free-delivery group generated more orders, but its variable contribution margin per order was lower:
+The experiment allocated 42,000 customers across two groups.
 
-- Control: ₹61.99 per order.
-- Free delivery: ₹37.26 per order.
+| Metric | Control | Free delivery |
+|---|---:|---:|
+| Assigned customers | 20,902 | 21,098 |
+| Night orders | 13,589 | 15,754 |
+| Orders per assigned user | 0.6501 | 0.7467 |
 
-After allocating store costs, the corresponding contribution margins were approximately -₹11.10 and -₹35.80 per order.
+The treatment generated a **14.85% cumulative increase** in night orders per assigned user.
 
-### Recommendations
+In the first seven days, the treatment lift was 36.57%, with a p-value of 5.61 × 10⁻¹⁷ and a 95% confidence interval for relative lift of 27.09%–46.91%.
 
-1. Avoid offering blanket free delivery during late-night hours.
-2. Identify cities and store locations with the weakest night contribution margins.
-3. Review rider availability and delivery costs during low-demand hours.
-4. Consider targeted promotions for customers and locations where incremental demand can cover additional costs.
-5. Review minimum order values and delivery fees to improve unit economics.
-6. Run further controlled experiments and evaluate contribution margin, not just order growth.
-7. Monitor night contribution margin per order, refund rate, order frequency and store utilisation weekly.
+The weekly lift weakened over time, approaching zero in the final observed week. This is consistent with a possible novelty effect, although it does not prove one.
 
-### Final Business Decision
+Importantly, the experiment demonstrates increased order frequency, not increased profit. The incremental economics of the free-delivery offer must be evaluated before wider rollout.
 
-Zippto should not aggressively scale its current late-night operating model.
+## 4. Recommended Actions
 
-The immediate priority should be improving profitability through targeted pricing, operational efficiency and carefully measured experiments.
+1. **Avoid blanket expansion:** Do not scale free delivery across all night-enabled stores without a positive incremental contribution margin.
+2. **Prioritise weak-performing cities:** Investigate Hyderabad and Gurugram for store costs, rider costs, order density and refund drivers.
+3. **Improve order economics:** Test minimum order values, targeted offers and delivery-fee structures to improve contribution per order.
+4. **Optimise store operations:** Review staffing and store availability during low-demand night periods.
+5. **Run a controlled follow-up experiment:** Measure incremental contribution margin per assigned customer, not just order frequency.
 
-Any expansion should be conditional on demonstrating sustainable positive contribution margin.
+## Final Decision
+
+Late-night demand exists, and free delivery can increase order frequency. However, the current night operation loses ₹24.36 per order after allocated costs and refunds.
+
+**The priority should be profitable night growth, not simply more night orders.**
